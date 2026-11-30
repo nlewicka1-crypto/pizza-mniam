@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fff7ed">
+  <title>Małe pytanie</title>
+  <style>
+    :root {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: #292524;
+      background: #fff7ed;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      min-width: 280px;
+      min-height: 100vh;
+      min-height: 100dvh;
+      margin: 0;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+    }
+
+    main {
+      width: min(100% - 32px, 560px);
+      padding: 48px 24px;
+      text-align: center;
+    }
+
+    h1 {
+      margin: 0 0 12px;
+      font-size: clamp(2rem, 8vw, 3.5rem);
+      line-height: 1.1;
+    }
+
+    p {
+      margin: 0;
+      color: #78716c;
+      font-size: 1.1rem;
+    }
+
+    .buttons {
+      min-height: 180px;
+      margin-top: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+    }
+
+    button {
+      min-width: 112px;
+      min-height: 52px;
+      padding: 12px 24px;
+      border: 0;
+      border-radius: 999px;
+      font: inherit;
+      font-size: 1.1rem;
+      font-weight: 700;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: transform 180ms ease, background-color 180ms ease;
+    }
+
+    #yes {
+      position: relative;
+      z-index: 1;
+      color: white;
+      background: #ea580c;
+    }
+
+    #yes:hover {
+      background: #c2410c;
+    }
+
+    #no {
+      color: #44403c;
+      background: #e7e5e4;
+    }
+
+    #no.running {
+      position: fixed;
+      z-index: 2;
+      transition: left 120ms ease, top 120ms ease;
+    }
+
+    #message {
+      min-height: 1.5em;
+      margin-top: 16px;
+      color: #c2410c;
+      font-size: 1.25rem;
+      font-weight: 700;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Masz ochotę na pizzę?</h1>
+    <p>Wybierz odpowiedź — jeśli uda Ci się złapać „Nie” 😉</p>
+    <div class="buttons">
+      <button id="yes" type="button">Tak</button>
+      <button id="no" type="button">Nie</button>
+    </div>
+    <div id="message" aria-live="polite"></div>
+  </main>
+
+  <script>
+    const yesButton = document.querySelector("#yes");
+    const noButton = document.querySelector("#no");
+    const message = document.querySelector("#message");
+    let yesScale = 1;
+
+    function moveNoButton() {
+      const padding = 12;
+      const maxLeft = Math.max(padding, window.innerWidth - noButton.offsetWidth - padding);
+      const maxTop = Math.max(padding, window.innerHeight - noButton.offsetHeight - padding);
+
+      noButton.classList.add("running");
+      noButton.style.left = `${padding + Math.random() * (maxLeft - padding)}px`;
+      noButton.style.top = `${padding + Math.random() * (maxTop - padding)}px`;
+    }
+
+    noButton.addEventListener("pointerenter", moveNoButton);
+    noButton.addEventListener("touchstart", (event) => {
+      event.preventDefault();
+      moveNoButton();
+    }, { passive: false });
+
+    yesButton.addEventListener("click", () => {
+      yesScale = Math.min(yesScale * 1.35, 7);
+      yesButton.style.transform = `scale(${yesScale})`;
+
+      if (yesScale >= 7) {
+        yesButton.style.transform = "none";
+        yesButton.style.position = "fixed";
+        yesButton.style.inset = "0";
+        yesButton.style.width = "100vw";
+        yesButton.style.height = "100vh";
+        yesButton.style.height = "100dvh";
+        yesButton.style.borderRadius = "0";
+        yesButton.style.fontSize = "clamp(2rem, 10vw, 5rem)";
+        message.textContent = "Wiedziałem! 🍕";
+      }
+    });
+
+    window.addEventListener("resize", () => {
+      if (noButton.classList.contains("running")) {
+        moveNoButton();
+      }
+    });
+  </script>
+</body>
+</html>
